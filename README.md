@@ -12,12 +12,17 @@ turn to prepare for. Four suits are told apart by colour *and* shape —
 Ember ▲, Tide ●, Grove ◆, Gale ✦ — and every card shows its energy cost,
 big power number and one-line effect. Pair two cards of one suit in a turn
 for **Resonance +2**; play three different suits to fire a **Spectrum
-burst** for 5 and draw. Every 4 rounds a **Tide Draft** offers 1 of 3 new
-cards straight into your deck and hand, so the deck you finish with is the
-deck you built. Cards slide, slam and float damage numbers, the table
+burst** for 5 and draw. Ember cards stack **Burn** that ticks through his
+shield, Grove cards raise **Thorns** that reflect every hit of his barrage,
+and every card you play raises the **Tide meter** — at full tide, **Unleash**
+(T) for 6 piercing damage and a draw, timed through his shield wall or
+before his mend. Every 4 rounds a **Tide Draft** offers 1 of 3: a stronger
+card straight into your deck and hand, or a **relic** (Ember Heart, Tide
+Charm, Gale Feather, Grove Seed) that bends every later turn, so the deck
+you finish with is the deck you built. Cards slide, slam and float damage numbers, the table
 shakes on hits, victory rains confetti, and all sound is synthesized with
 WebAudio — no assets, no network, fully offline. Play with mouse or
-keyboard (1–7 play a card, Enter ends the turn, M mutes, R rematches).
+keyboard (1–7 play a card, T unleashes the tide, Enter ends the turn, M mutes, R rematches).
 
 ## Run it
 

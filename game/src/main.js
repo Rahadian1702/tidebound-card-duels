@@ -1,7 +1,8 @@
 // Tidebound Duels — turn flow: read the intent, play cards, pair suits for
 // Resonance, fire the Spectrum, draft every 4 rounds, sink Captain Brine.
 
-import { CARDS, STARTER_DECK, DRAFT_POOL, RIVAL_DECK, makeRng, shuffledDeck } from "./cards.js";
+import { CARDS, RELICS, STARTER_DECK, DRAFT_POOL, RIVAL_DECK, makeRng, shuffledDeck } from "./cards.js";
+import { burnTickDamage, cooledBurn, fadedThorns, tideGain, tideAfter, unleashReady, UNLEASH_DAMAGE } from "./effects.js";
 import { planIntent, intentAfterWeaken, executeIntent } from "./ai.js";
 import { renderAll, renderLog, floatNumber, shakeTable, confettiRain, cardElement } from "./render.js";
 import { sounds, toggleMute } from "./audio.js";
@@ -14,7 +15,7 @@ let rng = makeRng(20261218);
 let state = null;
 
 function newFighter(hp, deckIds) {
-  return { hp, maxHp: hp, shield: 0, energy: 0, maxEnergy: 3, hand: [], deck: shuffledDeck(deckIds, rng), discard: [] };
+  return { hp, maxHp: hp, shield: 0, energy: 0, maxEnergy: 3, burn: 0, thorns: 0, hand: [], deck: shuffledDeck(deckIds, rng), discard: [] };
 }
 
 function newGame(seed) {
@@ -30,7 +31,9 @@ function newGame(seed) {
     playedThisTurn: [],
     spectrumFired: false,
     justDrew: 0,
-    stats: { cardsPlayed: 0, resonances: 0, spectrums: 0, damageDealt: 0, drafts: 0 },
+    tide: 0,
+    relics: [],
+    stats: { cardsPlayed: 0, resonances: 0, spectrums: 0, damageDealt: 0, drafts: 0, burnDamage: 0, unleashes: 0 },
   };
   drawCards(state.player, 5);
   drawCards(state.rival, 5);
@@ -115,6 +118,15 @@ function playCard(index) {
     state.intent = intentAfterWeaken(state.intent, card.weaken);
     notes.push(`intent weakened by ${card.weaken}`);
   }
+  if (card.burn) {
+    state.rival.burn += card.burn + (resonant ? 1 : 0);
+    notes.push(`Burn x${state.rival.burn} ticking`);
+  }
+  if (card.thorns) {
+    state.player.thorns += card.thorns + bonus;
+    notes.push(`Thorns ${state.player.thorns} up`);
+  }
+  state.tide = tideAfter(state.tide, tideGain(resonant));
   if (card.draw) state.justDrew = drawCards(state.player, card.draw);
   sounds.play();
   if (resonant) { sounds.combo(); notes.unshift("RESONANCE +2!"); }
@@ -134,6 +146,20 @@ function playCard(index) {
   checkEnd();
 }
 
+// Full tide: spend it on a piercing wave and a fresh card. Timing it
+// through a shield wall (or before a mend) is the decision.
+function unleashTide() {
+  if (!state || state.phase !== "playing" || !unleashReady(state.tide)) return;
+  state.tide = 0;
+  state.stats.unleashes++;
+  sounds.spectrum();
+  damageRival(UNLEASH_DAMAGE, true);
+  state.justDrew = drawCards(state.player, 1);
+  renderLog(`UNLEASH! The tide crashes through for ${UNLEASH_DAMAGE} pierce.`);
+  renderAll(state, playCard);
+  checkEnd();
+}
+
 function startPlayerTurn() {
   state.phase = "playing";
   state.suitsThisTurn = [];
@@ -142,7 +168,10 @@ function startPlayerTurn() {
   state.player.maxEnergy = Math.min(5, 3 + Math.floor((state.round - 1) / 3));
   state.player.energy = state.player.maxEnergy;
   state.player.shield = Math.floor(state.player.shield / 2); // shields halve, never vanish outright
+  if (state.relics.includes("tideCharm")) state.player.shield += 3;
+  if (state.relics.includes("groveSeed")) state.player.hp = Math.min(state.player.maxHp, state.player.hp + 2);
   state.justDrew = drawCards(state.player, Math.max(0, 5 - state.player.hand.length));
+  if (state.relics.includes("galeFeather")) state.justDrew += drawCards(state.player, 1);
   if (state.justDrew) sounds.deal();
   state.intent = planIntent(state.round, state.rival.hp, state.rival.maxHp, rng);
   renderLog(state.chargedSlam
@@ -153,6 +182,18 @@ function startPlayerTurn() {
 
 function endTurn() {
   if (!state || state.phase !== "playing") return;
+  // Burn ticks before Brine moves; then a stack cools and thorns fade.
+  const burnDamage = burnTickDamage(state.rival.burn, state.relics.includes("emberHeart"));
+  if (burnDamage > 0) {
+    state.rival.hp = Math.max(0, state.rival.hp - burnDamage);
+    state.stats.burnDamage += burnDamage;
+    state.stats.damageDealt += burnDamage;
+    floatNumber("rival", `\u{1F525}-${burnDamage}`, "#f97316");
+    renderLog(`Burn ticks for ${burnDamage}!`);
+    state.rival.burn = cooledBurn(state.rival.burn);
+    renderAll(state, playCard);
+    if (checkEnd()) return;
+  }
   state.phase = "rival";
   renderAll(state, playCard);
   renderLog("Captain Brine moves\u2026");
@@ -169,6 +210,7 @@ function endTurn() {
       state.rival.discard.push(played);
       drawCards(state.rival, 1);
     }
+    state.player.thorns = fadedThorns(state.player.thorns);
     renderAll(state, playCard);
     if (checkEnd()) return;
     state.round++;
@@ -177,12 +219,27 @@ function endTurn() {
   }, 850);
 }
 
+function relicElement(relicId) {
+  const relic = RELICS[relicId];
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = "card relic-card";
+  el.innerHTML = `<div class="band"><span class="suit-shape">\u2726</span><span class="card-name">${relic.name}</span></div>
+    <div class="art" aria-hidden="true">${relic.icon}</div>
+    <div class="relic-tag">RELIC</div>
+    <div class="effect relic-effect">${relic.text}</div>`;
+  el.setAttribute("aria-label", `Relic ${relic.name}. ${relic.text}`);
+  return el;
+}
+
 function openDraft() {
   state.phase = "draft";
-  const choices = shuffledDeck(DRAFT_POOL, rng).slice(0, 3);
+  // Two stronger cards and (while any remain) one relic: build wide or deep.
+  const unowned = Object.keys(RELICS).filter((id) => !state.relics.includes(id));
+  const cardChoices = shuffledDeck(DRAFT_POOL, rng).slice(0, unowned.length ? 2 : 3);
   const row = $("draft-choices");
   row.innerHTML = "";
-  choices.forEach((cardId) => {
+  cardChoices.forEach((cardId) => {
     const el = cardElement(cardId);
     el.type = "button";
     el.addEventListener("click", () => {
@@ -196,6 +253,19 @@ function openDraft() {
     });
     row.appendChild(el);
   });
+  if (unowned.length) {
+    const relicId = unowned[Math.floor(rng() * unowned.length)];
+    const el = relicElement(relicId);
+    el.addEventListener("click", () => {
+      state.relics.push(relicId);
+      state.stats.drafts++;
+      sounds.draft();
+      $("draft-screen").hidden = true;
+      renderLog(`${RELICS[relicId].name} is yours — it works every turn now.`);
+      startPlayerTurn();
+    });
+    row.appendChild(el);
+  }
   $("draft-screen").hidden = false;
   renderAll(state, playCard);
 }
@@ -215,6 +285,7 @@ function endGame(won) {
     [state.stats.resonances, "RESONANCES"],
     [state.stats.spectrums, "SPECTRUMS"],
     [state.stats.damageDealt, "DAMAGE DEALT"],
+    [state.stats.unleashes, "TIDE UNLEASHES"],
   ].map(([value, label]) => `<div class="stat-box"><b>${value}</b><span>${label}</span></div>`).join("");
   if (won) { sounds.win(); confettiRain(); } else sounds.lose();
   renderAll(state, playCard);
@@ -245,6 +316,8 @@ function stageShot(name) {
     state.rival.hp = 27;
     state.player.hp = 24;
     state.player.shield = 6;
+    state.rival.burn = 2; state.player.thorns = 3; state.tide = 4;
+    state.relics = ["tideCharm"];
     state.intent = { kind: "strike", icon: "\u2694\uFE0F", value: 8, text: "Heavy Strike for 8", hint: "Guard up, or race him down?", weakened: 0 };
     renderAll(state, playCard);
     renderLog("Round 4: Brine intends — Heavy Strike for 8.");
@@ -253,16 +326,18 @@ function stageShot(name) {
   $("title-screen").hidden = true;
   if (name === "duel") {
     state.phase = "playing";
-    state.round = 5;
-    state.rival.hp = 19; state.rival.shield = 8;
-    state.player.hp = 21; state.player.shield = 6;
-    state.player.energy = 2; state.player.maxEnergy = 4;
-    state.player.hand = ["flameArc", "waveGuard", "skyfall", "sapling", "riptide"];
-    state.playedThisTurn = ["cinderJab", "kindling"];
-    state.suitsThisTurn = ["ember", "ember"];
-    state.intent = { kind: "barrage", icon: "\u{1F4A5}", value: 3, text: "Barrage: 3 hits of 3", hint: "Shield eats every hit. Stack it!", weakened: 0 };
+    state.round = 6;
+    state.rival.hp = 18; state.rival.shield = 8; state.rival.burn = 3;
+    state.player.hp = 21; state.player.shield = 6; state.player.thorns = 3;
+    state.player.energy = 3; state.player.maxEnergy = 4;
+    state.tide = 5;
+    state.relics = ["emberHeart"];
+    state.player.hand = ["flameArc", "skyfall", "sapling", "riptide", "thornwall"];
+    state.playedThisTurn = ["cinderJab", "kindling", "waveGuard"];
+    state.suitsThisTurn = ["ember", "ember", "tide"];
+    state.intent = { kind: "barrage", icon: "\u{1F4A5}", value: 3, text: "Barrage: 3 hits of 3", hint: "Shield + Thorns eat every hit!", weakened: 0 };
     renderAll(state, playCard);
-    renderLog("RESONANCE +2! Pair again, or chase the Spectrum burst.");
+    renderLog("RESONANCE +2, Burn x3 ticking — one more suit bursts the Spectrum!");
     return;
   }
   if (name === "draft") {
@@ -274,11 +349,12 @@ function stageShot(name) {
     state.intent = { kind: "wall", icon: "\u{1F6E1}\uFE0F", value: 10, text: "Raises a 10 shield wall", hint: "Pierce it with Magma Slam, or build up.", weakened: 0 };
     const row = $("draft-choices");
     row.innerHTML = "";
-    ["magmaSlam", "elderBloom", "skyfall"].forEach((cardId) => {
+    ["magmaSlam", "skyfall"].forEach((cardId) => {
       const el = cardElement(cardId);
       el.type = "button";
       row.appendChild(el);
     });
+    row.appendChild(relicElement("emberHeart"));
     $("draft-screen").hidden = false;
     renderAll(state, playCard);
     renderLog("Round 5: the tide offers you a stronger deck.");
@@ -294,7 +370,8 @@ function stageShot(name) {
     state.player.hand = ["tsunami", "waveGuard", "kindling", "cyclone"];
     state.playedThisTurn = won ? ["magmaSlam", "flameArc"] : ["waveGuard"];
     state.suitsThisTurn = won ? ["ember", "ember"] : ["tide"];
-    state.stats = { cardsPlayed: won ? 23 : 27, resonances: won ? 6 : 4, spectrums: won ? 3 : 2, damageDealt: won ? 41 : 29, drafts: 2 };
+    state.stats = { cardsPlayed: won ? 23 : 27, resonances: won ? 6 : 4, spectrums: won ? 3 : 2, damageDealt: won ? 41 : 29, drafts: 2, burnDamage: won ? 9 : 5, unleashes: won ? 2 : 1 };
+    state.rival.burn = won ? 2 : 1; state.player.thorns = won ? 3 : 0; state.tide = won ? 6 : 3; state.relics = ["emberHeart", "tideCharm"];
     state.intent = { kind: "strike", icon: "\u2694\uFE0F", value: 9, text: "Heavy Strike for 9", hint: "Guard up, or race him down?", weakened: 0 };
     renderAll(state, playCard);
     endGame(won);
@@ -310,6 +387,7 @@ function boot() {
   $("start-button").addEventListener("click", startDuel);
   $("rematch-button").addEventListener("click", rematch);
   $("end-turn").addEventListener("click", endTurn);
+  $("unleash").addEventListener("click", unleashTide);
   document.addEventListener("keydown", (event) => {
     if (!state) return;
     if (event.key === "m" || event.key === "M") { renderLog(toggleMute() ? "Sound off." : "Sound on."); return; }
@@ -317,6 +395,7 @@ function boot() {
     if ((state.phase === "win" || state.phase === "loss") && (event.key === "r" || event.key === "R")) { rematch(); return; }
     if (state.phase !== "playing") return;
     if (event.key === "Enter" || event.key === "e" || event.key === "E") endTurn();
+    if (event.key === "t" || event.key === "T") unleashTide();
     const slot = Number(event.key);
     if (slot >= 1 && slot <= HAND_LIMIT) playCard(slot - 1);
   });

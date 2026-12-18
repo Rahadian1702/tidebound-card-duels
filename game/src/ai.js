@@ -1,3 +1,5 @@
+import { thornsReflect } from "./effects.js";
+
 // Captain Brine's brain: his next move is telegraphed as a readable intent,
 // so the player can always counter it — guard the slam, race the heal, pierce the wall.
 
@@ -56,6 +58,12 @@ export function executeIntent(intent, state) {
     if (left > 0) {
       player.hp = Math.max(0, player.hp - left);
       events.push({ target: "player", text: `-${left}`, color: "#f87171" });
+    }
+    // Thorns: a hit that lands (shield or flesh) bites Brine back, pierce.
+    const reflect = thornsReflect(player.thorns || 0);
+    if (reflect > 0 && amount > 0) {
+      rival.hp = Math.max(0, rival.hp - reflect);
+      events.push({ target: "rival", text: `\u{1F335}-${reflect}`, color: "#4ade80" });
     }
   };
 

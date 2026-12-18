@@ -1,7 +1,8 @@
 // Rendering: DOM cards with big numerals and suit shapes, fanned hands,
 // floating damage numbers and confetti. Pure view code — no game rules here.
 
-import { CARDS, SUITS } from "./cards.js";
+import { CARDS, SUITS, RELICS } from "./cards.js";
+import { TIDE_MAX, unleashReady } from "./effects.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -115,6 +116,41 @@ export function renderHud(state) {
     $("intent-hint").textContent = state.chargedSlam ? "Shield up NOW — it lands this turn!" : state.intent.hint;
   }
   $("end-turn").disabled = state.phase !== "playing";
+  renderStatuses(state);
+  renderTide(state);
+  renderRelics(state);
+}
+
+// Status badges under each fighter: Burn stacks ticking on Brine, Thorns
+// waiting to reflect his next hit. Hidden when nothing is active.
+export function renderStatuses(state) {
+  const rival = $("rival-status");
+  rival.innerHTML = state.rival.burn > 0
+    ? `<span class="status-badge burn" title="Burn ticks at end of your turn">&#128293; BURN x${state.rival.burn}</span>` : "";
+  const player = $("player-status");
+  player.innerHTML = state.player.thorns > 0
+    ? `<span class="status-badge thorns" title="Thorns reflect rival hits">&#127797; THORNS ${state.player.thorns}</span>` : "";
+}
+
+// The tide meter fills as you play cards; full tide arms the Unleash button.
+export function renderTide(state) {
+  $("tide-fill").style.width = `${(state.tide / TIDE_MAX) * 100}%`;
+  $("tide-count").textContent = `${state.tide}/${TIDE_MAX}`;
+  const button = $("unleash");
+  const ready = unleashReady(state.tide) && state.phase === "playing";
+  button.disabled = !ready;
+  button.classList.toggle("ready", ready);
+  button.innerHTML = ready
+    ? "&#127754; UNLEASH NOW: 6 pierce + draw (T)"
+    : `&#127754; UNLEASH at full tide (T)`;
+}
+
+// Owned relics as labelled chips, so a drafted build is visible at a glance.
+export function renderRelics(state) {
+  const row = $("relic-row");
+  row.innerHTML = state.relics.length
+    ? state.relics.map((id) => `<span class="relic-chip" title="${RELICS[id].text}">${RELICS[id].icon} ${RELICS[id].name}</span>`).join("")
+    : `<span class="relic-none">No relic yet — draft one every 4 rounds</span>`;
 }
 
 export function renderLog(text) {

@@ -10,9 +10,9 @@ export const SUITS = {
 
 export const CARDS = {
   // Ember: raw damage, one shield-piercing slam.
-  cinderJab: { name: "Cinder Jab", suit: "ember", cost: 1, power: 4, icon: "\u{1F525}", dmg: 4, text: "Deal 4 damage." },
-  flameArc: { name: "Flame Arc", suit: "ember", cost: 2, power: 7, icon: "\u{1F30B}", dmg: 7, text: "Deal 7 damage." },
-  magmaSlam: { name: "Magma Slam", suit: "ember", cost: 3, power: 11, icon: "\u2604\uFE0F", dmg: 11, pierce: true, text: "Deal 11, ignores shield." },
+  cinderJab: { name: "Cinder Jab", suit: "ember", cost: 1, power: 4, icon: "\u{1F525}", dmg: 4, burn: 1, text: "Deal 4. Burn 1." },
+  flameArc: { name: "Flame Arc", suit: "ember", cost: 2, power: 7, icon: "\u{1F30B}", dmg: 7, burn: 2, text: "Deal 7. Burn 2." },
+  magmaSlam: { name: "Magma Slam", suit: "ember", cost: 3, power: 11, icon: "\u2604\uFE0F", dmg: 11, pierce: true, burn: 1, text: "Deal 11 pierce. Burn 1." },
   kindling: { name: "Kindling", suit: "ember", cost: 0, power: 2, icon: "\u{1FAB5}", dmg: 2, draw: 1, text: "Deal 2. Draw 1 card." },
   // Tide: shield, healing, tempo.
   waveGuard: { name: "Wave Guard", suit: "tide", cost: 1, power: 6, icon: "\u{1F30A}", shield: 6, text: "Gain 6 shield." },
@@ -20,9 +20,9 @@ export const CARDS = {
   deepMend: { name: "Deep Mend", suit: "tide", cost: 2, power: 7, icon: "\u{1F41A}", heal: 7, text: "Heal 7 life." },
   tsunami: { name: "Tsunami", suit: "tide", cost: 3, power: 8, icon: "\u{1F988}", dmg: 8, shield: 4, text: "Deal 8. Gain 4 shield." },
   // Grove: sustain and weakening the rival's telegraphed move.
-  thornwall: { name: "Thornwall", suit: "grove", cost: 1, power: 5, icon: "\u{1F335}", shield: 5, dmg: 2, text: "Gain 5 shield, deal 2." },
+  thornwall: { name: "Thornwall", suit: "grove", cost: 1, power: 5, icon: "\u{1F335}", shield: 5, thorns: 3, text: "Shield 5. Thorns 3." },
   sapling: { name: "Sapling", suit: "grove", cost: 0, power: 3, icon: "\u{1F331}", heal: 3, text: "Heal 3 life." },
-  rootbind: { name: "Rootbind", suit: "grove", cost: 2, power: 8, icon: "\u{1FAB4}", shield: 8, weaken: 3, text: "Gain 8 shield. Rival intent -3." },
+  rootbind: { name: "Rootbind", suit: "grove", cost: 2, power: 8, icon: "\u{1FAB4}", shield: 8, thorns: 2, weaken: 3, text: "Shield 8, Thorns 2. Intent -3." },
   elderBloom: { name: "Elder Bloom", suit: "grove", cost: 3, power: 9, icon: "\u{1F338}", heal: 9, draw: 1, text: "Heal 9. Draw 1 card." },
   // Gale: cheap, fast, card draw.
   quickGust: { name: "Quick Gust", suit: "gale", cost: 0, power: 3, icon: "\u{1F4A8}", dmg: 3, text: "Deal 3 damage." },
@@ -72,3 +72,12 @@ export function shuffledDeck(ids, rng) {
   }
   return deck;
 }
+
+// Relics: passive treasures the Tide Draft sometimes offers instead of a card.
+// Owning one changes every later turn, so the draft is a build decision.
+export const RELICS = {
+  emberHeart: { name: "Ember Heart", icon: "\u2764\uFE0F\u200D\u{1F525}", text: "Your Burn ticks +1 harder." },
+  tideCharm: { name: "Tide Charm", icon: "\u{1F41A}", text: "Gain 3 shield every turn." },
+  galeFeather: { name: "Gale Feather", icon: "\u{1FAB6}", text: "Draw 1 extra card every turn." },
+  groveSeed: { name: "Grove Seed", icon: "\u{1F331}", text: "Heal 2 life every turn." },
+};

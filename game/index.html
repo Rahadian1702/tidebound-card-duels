@@ -32,7 +32,7 @@
           <div class="life-bar"><div id="rival-life-fill" class="life-fill rival-fill"></div></div>
           <span id="rival-shield" class="shield-badge" hidden>&#128737; 0</span>
         </div>
-        <div class="pile-row"><span id="rival-piles">Deck 14 &middot; Discard 0</span></div>
+        <div class="pile-row"><span id="rival-piles">Deck 14 &middot; Discard 0</span><span id="rival-status" class="status-row"></span></div>
       </div>
     </div>
 
@@ -51,10 +51,17 @@
     <div id="round-badge">ROUND <span id="round-number">1</span></div>
     <div id="played-row">
       <div id="played-cards" aria-label="Cards played this turn"></div>
-      <div id="combo-tracker" aria-label="Suit combo tracker">
+      <div id="combo-tracker" aria-label="Suit combo and tide tracker">
         <div class="combo-title">COMBO</div>
         <div id="combo-pips"></div>
         <div id="combo-note">Pair a suit: <b>Resonance +2</b><br>3 suits: <b>Spectrum burst 5</b></div>
+        <div id="tide-meter" aria-label="Tide meter">
+          <span class="tide-label">&#127754; TIDE</span>
+          <div class="tide-bar"><div id="tide-fill"></div></div>
+          <span id="tide-count">0/6</span>
+        </div>
+        <button id="unleash" type="button" disabled>&#127754; UNLEASH: 6 pierce + draw (T)</button>
+        <div id="relic-row" aria-label="Your relics"></div>
       </div>
     </div>
     <div id="log" aria-live="polite"></div>
@@ -77,7 +84,7 @@
         </div>
         <div class="pile-row">
           <span id="energy-orbs" aria-label="Energy"></span>
-          <span id="player-piles">Deck 13 &middot; Discard 0</span>
+          <span id="player-piles">Deck 13 &middot; Discard 0</span><span id="player-status" class="status-row"></span>
         </div>
       </div>
       <button id="end-turn" type="button">END TURN &#9654;</button>
@@ -97,10 +104,10 @@
       <div class="how-row">
         <div class="how-card"><b>&#9876; READ</b><span>His next move is face-up. Guard it or race it.</span></div>
         <div class="how-card"><b>&#9650;&#9650; PAIR</b><span>Two cards of one suit resonate for +2 power.</span></div>
-        <div class="how-card"><b>&#10022; BURST</b><span>Three different suits fire a 5-damage spectrum.</span></div>
+        <div class="how-card"><b>&#10022; BURST</b><span>Three suits fire a spectrum. Burn, thorns and the tide finish him.</span></div>
       </div>
       <button id="start-button" type="button">&#9654; START THE DUEL</button>
-      <p class="title-foot">Every 4 rounds, draft 1 of 3 new cards into your deck.</p>
+      <p class="title-foot">Every 4 rounds, draft 1 of 3: a stronger card, or a relic that bends every turn.</p>
     </div>
   </section>
 
@@ -108,7 +115,7 @@
   <section id="draft-screen" class="overlay" hidden>
     <div class="draft-panel">
       <h2>&#127754; TIDE DRAFT</h2>
-      <p>Pick <b>1 of 3</b> — it joins your deck <i>and</i> your hand, right now.</p>
+      <p>Pick <b>1 of 3</b> — a card joins deck <i>and</i> hand now; a relic works every turn.</p>
       <div id="draft-choices"></div>
     </div>
   </section>
