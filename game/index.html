@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidebound Duels — an elemental card battler</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="sea" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="cloud cloud-a"></div>
+  <div class="cloud cloud-b"></div>
+  <div class="island island-left"></div>
+  <div class="island island-right"></div>
+  <div class="wave wave-back"></div>
+  <div class="wave wave-front"></div>
+</div>
+
+<main id="table">
+  <!-- Rival side -->
+  <section id="rival-zone" class="zone">
+    <div class="fighter rival-card">
+      <div class="avatar avatar-rival" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><circle cx="32" cy="26" r="17" fill="#7c3aed"/><circle cx="25" cy="24" r="3.4" fill="#fff"/><circle cx="39" cy="24" r="3.4" fill="#fff"/><circle cx="25" cy="24" r="1.7" fill="#1e1b4b"/><circle cx="39" cy="24" r="1.7" fill="#1e1b4b"/><path d="M24 34q8 6 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M16 40q-4 10 3 14M26 43q-2 9 4 12M38 43q2 9-4 12M48 40q4 10-3 14" stroke="#7c3aed" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+      </div>
+      <div class="fighter-info">
+        <div class="fighter-name">CAPTAIN BRINE <span class="fighter-tag">rival</span></div>
+        <div class="life-row">
+          <span class="heart" aria-hidden="true">&#10084;</span>
+          <span id="rival-hp" class="hp-number">34</span>
+          <div class="life-bar"><div id="rival-life-fill" class="life-fill rival-fill"></div></div>
+          <span id="rival-shield" class="shield-badge" hidden>&#128737; 0</span>
+        </div>
+        <div class="pile-row"><span id="rival-piles">Deck 14 &middot; Discard 0</span></div>
+      </div>
+    </div>
+
+    <div id="intent-banner" role="status">
+      <span class="intent-label">RIVAL INTENT</span>
+      <span id="intent-icon" aria-hidden="true">&#9876;</span>
+      <span id="intent-text">Heavy Strike for 8</span>
+      <span id="intent-hint">Guard up, or race him down?</span>
+    </div>
+
+    <div id="rival-hand" class="hand rival-hand" aria-label="Rival hand, face down"></div>
+  </section>
+
+  <!-- Centre arena -->
+  <section id="arena">
+    <div id="round-badge">ROUND <span id="round-number">1</span></div>
+    <div id="played-row">
+      <div id="played-cards" aria-label="Cards played this turn"></div>
+      <div id="combo-tracker" aria-label="Suit combo tracker">
+        <div class="combo-title">COMBO</div>
+        <div id="combo-pips"></div>
+        <div id="combo-note">Pair a suit: <b>Resonance +2</b><br>3 suits: <b>Spectrum burst 5</b></div>
+      </div>
+    </div>
+    <div id="log" aria-live="polite"></div>
+    <div id="floaters" aria-hidden="true"></div>
+  </section>
+
+  <!-- Player side -->
+  <section id="player-zone" class="zone">
+    <div class="fighter player-card">
+      <div class="avatar avatar-player" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><circle cx="32" cy="30" r="18" fill="#f59e0b"/><path d="M14 26q18-20 36 0l-4 4q-14-12-28 0z" fill="#0e7490"/><circle cx="25" cy="31" r="3.2" fill="#fff"/><circle cx="39" cy="31" r="3.2" fill="#fff"/><circle cx="25" cy="31" r="1.6" fill="#422006"/><circle cx="39" cy="31" r="1.6" fill="#422006"/><path d="M25 40q7 5 14 0" stroke="#422006" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+      </div>
+      <div class="fighter-info">
+        <div class="fighter-name">YOU <span class="fighter-tag">tidecaller</span></div>
+        <div class="life-row">
+          <span class="heart" aria-hidden="true">&#10084;</span>
+          <span id="player-hp" class="hp-number">30</span>
+          <div class="life-bar"><div id="player-life-fill" class="life-fill player-fill"></div></div>
+          <span id="player-shield" class="shield-badge" hidden>&#128737; 0</span>
+        </div>
+        <div class="pile-row">
+          <span id="energy-orbs" aria-label="Energy"></span>
+          <span id="player-piles">Deck 13 &middot; Discard 0</span>
+        </div>
+      </div>
+      <button id="end-turn" type="button">END TURN &#9654;</button>
+    </div>
+    <div id="player-hand" class="hand player-hand" aria-label="Your hand"></div>
+    <div id="keys-hint">Click a card or press <b>1&ndash;7</b> to play &middot; <b>Enter</b> end turn &middot; <b>M</b> mute</div>
+  </section>
+
+  <!-- Title overlay: the table stays visible behind it -->
+  <section id="title-screen" class="overlay">
+    <div class="title-panel">
+      <div class="title-suits" aria-hidden="true">
+        <span class="suit-chip ember">&#9650;</span><span class="suit-chip tide">&#9679;</span><span class="suit-chip grove">&#9670;</span><span class="suit-chip gale">&#10022;</span>
+      </div>
+      <h1>TIDEBOUND<br>DUELS</h1>
+      <p class="title-sub">Read the rival's intent. Pair your suits.<br>Burst the spectrum. Sink Captain Brine.</p>
+      <div class="how-row">
+        <div class="how-card"><b>&#9876; READ</b><span>His next move is face-up. Guard it or race it.</span></div>
+        <div class="how-card"><b>&#9650;&#9650; PAIR</b><span>Two cards of one suit resonate for +2 power.</span></div>
+        <div class="how-card"><b>&#10022; BURST</b><span>Three different suits fire a 5-damage spectrum.</span></div>
+      </div>
+      <button id="start-button" type="button">&#9654; START THE DUEL</button>
+      <p class="title-foot">Every 4 rounds, draft 1 of 3 new cards into your deck.</p>
+    </div>
+  </section>
+
+  <!-- Draft overlay -->
+  <section id="draft-screen" class="overlay" hidden>
+    <div class="draft-panel">
+      <h2>&#127754; TIDE DRAFT</h2>
+      <p>Pick <b>1 of 3</b> — it joins your deck <i>and</i> your hand, right now.</p>
+      <div id="draft-choices"></div>
+    </div>
+  </section>
+
+  <!-- End overlay -->
+  <section id="end-screen" class="overlay" hidden>
+    <div class="end-panel">
+      <div id="end-emblem" aria-hidden="true">&#127942;</div>
+      <h2 id="end-title">VICTORY!</h2>
+      <p id="end-line">Captain Brine goes down with the tide.</p>
+      <div id="end-stats"></div>
+      <button id="rematch-button" type="button">&#8635; REMATCH</button>
+      <p class="title-foot">Press <b>R</b> for a rematch</p>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
