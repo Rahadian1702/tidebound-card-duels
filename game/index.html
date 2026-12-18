@@ -41,9 +41,11 @@
       <span id="intent-icon" aria-hidden="true">&#9876;</span>
       <span id="intent-text">Heavy Strike for 8</span>
       <span id="intent-hint">Guard up, or race him down?</span>
+      <span id="intent-math">Incoming 8 &middot; your shield 0 &middot; life lost 8</span>
+      <span id="forecast-chip">NEXT: ?</span>
     </div>
 
-    <div id="rival-hand" class="hand rival-hand" aria-label="Rival hand, face down"></div>
+    <div id="rival-hand" class="hand rival-hand" aria-label="Rival hand, face up"></div>
   </section>
 
   <!-- Centre arena -->
@@ -87,10 +89,11 @@
           <span id="player-piles">Deck 13 &middot; Discard 0</span><span id="player-status" class="status-row"></span>
         </div>
       </div>
+      <button id="discard-mode" type="button" title="Discard a card for +1 energy, once per turn">&#8646; DISCARD &rarr; +1&#9889; (D)</button>
       <button id="end-turn" type="button">END TURN &#9654;</button>
     </div>
     <div id="player-hand" class="hand player-hand" aria-label="Your hand"></div>
-    <div id="keys-hint">Click a card or press <b>1&ndash;7</b> to play &middot; <b>Enter</b> end turn &middot; <b>M</b> mute</div>
+    <div id="keys-hint">Click / <b>1&ndash;7</b> play &middot; <b>D</b> discard for energy &middot; <b>T</b> unleash &middot; <b>Enter</b> end &middot; <b>M</b> mute</div>
   </section>
 
   <!-- Title overlay: the table stays visible behind it -->
@@ -106,8 +109,16 @@
         <div class="how-card"><b>&#9650;&#9650; PAIR</b><span>Two cards of one suit resonate for +2 power.</span></div>
         <div class="how-card"><b>&#10022; BURST</b><span>Three suits fire a spectrum. Burn, thorns and the tide finish him.</span></div>
       </div>
+      <div class="codex" aria-label="Keyword codex">
+        <span><b>&#128293; BURN</b> ticks through shield</span>
+        <span><b>&#127797; THORNS</b> reflect every hit</span>
+        <span><b>&#9650;&#9650; RESONANCE</b> pair a suit: +2</span>
+        <span><b>&#10022; SPECTRUM</b> 3 suits: burst 5</span>
+        <span><b>&#127919; EXPOSED</b> weak suit: +3 dmg</span>
+        <span><b>&#128302; FORECAST</b> next intent shown</span>
+      </div>
       <button id="start-button" type="button">&#9654; START THE DUEL</button>
-      <p class="title-foot">Every 4 rounds, draft 1 of 3: a stronger card, or a relic that bends every turn.</p>
+      <p class="title-foot">His hand is face-up and his next move is forecast. Every 4 rounds, draft 1 of 3: a stronger card, or a relic.</p>
     </div>
   </section>
 

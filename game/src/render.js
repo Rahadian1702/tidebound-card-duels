@@ -3,6 +3,7 @@
 
 import { CARDS, SUITS, RELICS } from "./cards.js";
 import { TIDE_MAX, unleashReady } from "./effects.js";
+import { intentMath, forecastLabel, enraged } from "./forecast.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -29,13 +30,16 @@ function fanTransform(index, count, spread, lift) {
 }
 
 export function renderHands(state, onPlay) {
+  // Brine's hand is FACE-UP: you can see the heal/wall he is holding and
+  // plan around it. His strongest card is ringed — that is what he plays.
   const rivalHand = $("rival-hand");
   rivalHand.innerHTML = "";
-  state.rival.hand.forEach((_, i) => {
-    const back = document.createElement("div");
-    back.className = "card-back";
-    back.style.transform = fanTransform(i, state.rival.hand.length, 5, 4);
-    rivalHand.appendChild(back);
+  const strongest = state.rival.hand.reduce(
+    (best, id, i) => (CARDS[id].power > (best < 0 ? -1 : CARDS[state.rival.hand[best]].power) ? i : best), -1);
+  state.rival.hand.forEach((cardId, i) => {
+    const el = cardElement(cardId, { static: true, className: "rival-mini" + (i === strongest ? " rival-next" : "") });
+    el.style.transform = fanTransform(i, state.rival.hand.length, 4, 3);
+    rivalHand.appendChild(el);
   });
 
   const playerHand = $("player-hand");
@@ -45,9 +49,11 @@ export function renderHands(state, onPlay) {
     const card = CARDS[cardId];
     const el = cardElement(cardId, { keyHint: String(i + 1) });
     el.type = "button";
-    el.style.transform = fanTransform(i, state.player.hand.length, 4.5, 7);
+    el.style.transform = fanTransform(i, state.player.hand.length, 4, 4);
     if (card.cost > state.player.energy || state.phase !== "playing") el.classList.add("unaffordable");
     if (suitsPlayed.has(card.suit)) el.classList.add("resonant"); // pairing this suit resonates
+    if (card.dmg && card.suit === state.weakSuit) el.classList.add("exposed"); // weak suit: +3
+    if (state.discardMode) el.classList.add("discard-target");
     if (state.justDrew > 0 && i >= state.player.hand.length - state.justDrew) {
       el.classList.add("dealt");
       el.style.animationDelay = `${(i - (state.player.hand.length - state.justDrew)) * 0.07}s`;
@@ -114,8 +120,16 @@ export function renderHud(state) {
     $("intent-icon").textContent = state.chargedSlam ? "\u{1F30A}" : state.intent.icon;
     $("intent-text").textContent = state.chargedSlam ? "TIDAL SLAM for 13!" : state.intent.text;
     $("intent-hint").textContent = state.chargedSlam ? "Shield up NOW — it lands this turn!" : state.intent.hint;
+    $("intent-math").textContent = intentMath(state.intent, state.chargedSlam, state.player.shield, state.player.hp);
+    $("forecast-chip").textContent = forecastLabel(state.forecast);
   }
   $("end-turn").disabled = state.phase !== "playing";
+  const discardButton = $("discard-mode");
+  discardButton.disabled = state.phase !== "playing" || state.discardedThisTurn;
+  discardButton.classList.toggle("armed", !!state.discardMode);
+  discardButton.innerHTML = state.discardedThisTurn
+    ? "&#8646; DISCARD USED"
+    : state.discardMode ? "&#8646; PICK A CARD TO DISCARD" : "&#8646; DISCARD &rarr; +1&#9889; (D)";
   renderStatuses(state);
   renderTide(state);
   renderRelics(state);
@@ -125,8 +139,12 @@ export function renderHud(state) {
 // waiting to reflect his next hit. Hidden when nothing is active.
 export function renderStatuses(state) {
   const rival = $("rival-status");
-  rival.innerHTML = state.rival.burn > 0
-    ? `<span class="status-badge burn" title="Burn ticks at end of your turn">&#128293; BURN x${state.rival.burn}</span>` : "";
+  const weak = SUITS[state.weakSuit];
+  rival.innerHTML =
+    (enraged(state.rival) ? `<span class="status-badge enraged" title="Phase 2: intents hit harder">&#128545; PHASE 2 ENRAGED</span>` : "") +
+    `<span class="status-badge weak" title="Exposed: ${weak.name} damage deals +3 this round">&#127919; WEAK: ${weak.shape} ${weak.name} +3</span>` +
+    (state.rival.burn > 0
+      ? `<span class="status-badge burn" title="Burn ticks at end of your turn">&#128293; BURN x${state.rival.burn}</span>` : "");
   const player = $("player-status");
   player.innerHTML = state.player.thorns > 0
     ? `<span class="status-badge thorns" title="Thorns reflect rival hits">&#127797; THORNS ${state.player.thorns}</span>` : "";

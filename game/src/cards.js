@@ -29,6 +29,12 @@ export const CARDS = {
   tailwind: { name: "Tailwind", suit: "gale", cost: 1, power: 2, icon: "\u{1F343}", draw: 2, text: "Draw 2 cards." },
   cyclone: { name: "Cyclone", suit: "gale", cost: 2, power: 6, icon: "\u{1F32A}\uFE0F", dmg: 6, weaken: 2, text: "Deal 6. Rival intent -2." },
   skyfall: { name: "Skyfall", suit: "gale", cost: 3, power: 10, icon: "\u26A1", dmg: 10, draw: 1, text: "Deal 10. Draw 1 card." },
+  // Draft-only finishers: each bends a different system (burn, thorns,
+  // weaken, energy), so the 1-of-3 pick is a build choice, not just bigger.
+  phoenixBrand: { name: "Phoenix Brand", suit: "ember", cost: 2, power: 6, icon: "\u{1F426}\u200D\u{1F525}", dmg: 6, burn: 3, draw: 1, text: "Deal 6. Burn 3. Draw 1." },
+  mirrorReef: { name: "Mirror Reef", suit: "tide", cost: 2, power: 7, icon: "\u{1FAB8}", shield: 7, thorns: 4, text: "Shield 7. Thorns 4." },
+  sporeBurst: { name: "Spore Burst", suit: "grove", cost: 1, power: 4, icon: "\u{1F344}", dmg: 4, heal: 4, weaken: 2, text: "Deal 4, heal 4. Intent -2." },
+  secondWind: { name: "Second Wind", suit: "gale", cost: 0, power: 2, icon: "\u{1F32C}\uFE0F", draw: 1, energy: 1, text: "Draw 1. Gain 1 energy." },
 };
 
 export const STARTER_DECK = [
@@ -41,6 +47,7 @@ export const STARTER_DECK = [
 
 export const DRAFT_POOL = [
   "magmaSlam", "tsunami", "elderBloom", "skyfall",
+  "phoenixBrand", "mirrorReef", "sporeBurst", "secondWind",
   "flameArc", "riptide", "rootbind", "cyclone",
   "deepMend", "tailwind", "kindling", "thornwall",
 ];

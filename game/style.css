@@ -261,3 +261,94 @@ body.shot-mode * { animation: none !important; transition: none !important; }
 .card.played .card-name { font-size: 12.5px; }
 .card.played .band { padding: 5px 7px; gap: 4px; }
 .player-hand { padding-bottom: 22px; }
+
+/* v3: face-up rival hand, forecast/math chips, exposed ring, codex,
+   and a player hand that fits fully on screen (no cropped cards). */
+#intent-math {
+  display: block; margin-top: 4px; font-size: 13.5px; font-weight: 900;
+  color: #450a0a; background: #fde68a; border-radius: 20px; padding: 2px 12px;
+}
+#forecast-chip {
+  display: inline-block; margin-top: 5px; font-size: 13px; font-weight: 900;
+  letter-spacing: .4px; color: #e0f2fe; background: rgba(8,47,73,.75);
+  border: 2px dashed rgba(125,211,252,.8); border-radius: 20px; padding: 2px 12px;
+}
+.rival-hand { padding-top: 2px; }
+.card.rival-mini {
+  width: 88px; height: 118px; margin: 0 -7px; cursor: default;
+  box-shadow: 0 5px 10px rgba(10,50,80,.35);
+}
+.card.rival-mini .band { height: 34px; padding: 3px 7px; gap: 4px; }
+.card.rival-mini .suit-shape { font-size: 20px; }
+.card.rival-mini .card-name { font-size: 11px; }
+.card.rival-mini .cost { top: 29px; right: 5px; width: 24px; height: 24px; font-size: 14px; border-width: 2px; }
+.card.rival-mini .art { height: 34px; font-size: 28px; }
+.card.rival-mini .power { top: 62px; left: 7px; font-size: 26px; }
+.card.rival-mini .effect { font-size: 10.5px; padding: 2px 6px 2px 34px; line-height: 1.15; }
+.card.rival-mini:hover { transform: none !important; }
+.card.rival-next { box-shadow: 0 0 0 4px #ef4444, 0 8px 14px rgba(10,50,80,.45); }
+.card.exposed { box-shadow: 0 0 0 4px #facc15, 0 0 22px rgba(250,204,21,.85), 0 10px 18px rgba(10,50,80,.45); }
+.card.discard-target { box-shadow: 0 0 0 4px #38bdf8, 0 10px 18px rgba(10,50,80,.45); }
+.status-badge.weak { background: #fef9c3; color: #854d0e; }
+.status-badge.enraged { background: #fee2e2; color: #991b1b; }
+#discard-mode {
+  white-space: nowrap; margin-left: auto; font: inherit; font-size: 14px; font-weight: 900;
+  color: #075985; background: linear-gradient(180deg, #e0f2fe, #bae6fd);
+  border: 3px solid var(--ink); border-radius: 16px; padding: 12px 14px; cursor: pointer;
+  box-shadow: 0 5px 0 rgba(10,50,80,.45);
+}
+#discard-mode.armed { background: linear-gradient(180deg, #fde68a, #fbbf24); color: #451a03; }
+#discard-mode:disabled { filter: grayscale(.7); opacity: .55; cursor: default; }
+#end-turn { margin-left: 0; }
+.fighter.player-card { min-width: 0; }
+.codex {
+  display: flex; flex-wrap: wrap; gap: 7px; justify-content: center;
+  max-width: 720px; margin: 0 auto 14px;
+}
+.codex span {
+  font-size: 13.5px; font-weight: 700; color: #3d5a73;
+  background: #fff; border: 2px solid var(--ink); border-radius: 20px; padding: 3px 12px;
+}
+.codex b { color: var(--ink); }
+.card { width: 122px; height: 158px; margin: 0 -5px; }
+.card .band { height: 46px; }
+.card .art { height: 46px; font-size: 40px; }
+.card .power { top: 86px; font-size: 36px; }
+.card .cost { top: 40px; }
+.card .effect { font-size: 13.5px; }
+.player-hand { min-height: 166px; padding: 2px 10px 6px 0; }
+#keys-hint { bottom: 176px; }
+#table { padding-bottom: 6px; }
+.title-panel { padding-top: 10px; }
+h1 { font-size: 50px; }
+.how-card { padding: 7px 12px; }
+
+/* v3 layout fit: everything inside the 1280 frame, nothing cropped. */
+#table { padding: 10px 14px 6px; }
+.zone { gap: 12px; }
+.fighter { min-width: 372px; padding: 7px 12px 7px 9px; gap: 9px; }
+.avatar { width: 56px; height: 56px; }
+.fighter-name { font-size: 19px; }
+.hp-number { font-size: 30px; min-width: 44px; }
+.life-bar { width: 118px; }
+.pile-row { font-size: 12.5px; gap: 7px; flex-wrap: wrap; }
+.status-badge { font-size: 11.5px; padding: 1px 8px; }
+#intent-banner { padding: 6px 14px 8px; }
+#intent-text { font-size: 22px; }
+#intent-hint { font-size: 13px; }
+.card.rival-mini { width: 80px; height: 110px; margin: 0 -8px; }
+.card { width: 114px; height: 152px; margin: 0 -6px; }
+.card .card-name { font-size: 14px; }
+.card .effect { font-size: 12.5px; padding-left: 46px; }
+.card .power { font-size: 33px; }
+.player-hand { min-height: 160px; }
+#discard-mode { font-size: 12.5px; padding: 10px 10px; }
+#end-turn { font-size: 15px; padding: 12px 14px; }
+.orb { width: 17px; height: 17px; }
+.card { height: 144px; }
+.card .art { height: 40px; font-size: 36px; }
+.card .power { top: 80px; }
+.player-hand { min-height: 150px; padding-bottom: 2px; }
+#arena { min-height: 170px; }
+.card.played { height: 138px; }
+#played-cards { min-height: 142px; }
